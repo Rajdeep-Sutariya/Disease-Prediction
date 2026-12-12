@@ -2,9 +2,8 @@ from flask import Flask, render_template, flash, request, url_for, redirect, ses
 from passlib.hash import sha256_crypt
 from functools import wraps
 import gc, os
-from wtforms import Form, TextField, PasswordField
+from wtforms import Form, StringField, PasswordField
 from flask_sqlalchemy import SQLAlchemy
-from sklearn.datasets import load_iris
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import train_test_split
 import pandas as pd
@@ -18,7 +17,7 @@ import smtplib
 from random import choice
 
 app = Flask(__name__)
-db = SQLAlchemy(app)
+db = SQLAlchemy()  # bound to the app in connect_to_db()
 
 
 app.config['SECRET_KEY'] = os.urandom(24)
@@ -37,8 +36,9 @@ def connect_to_db(app, database):
     db.init_app(app)
 
 connect_to_db(app,conn)
-EMAIL_ADDRESS = "diseaseprediction12@gmail.com"
-EMAIL_PASSWORD = "dis@pred"
+# Credentials are read from environment variables, never stored in code.
+EMAIL_ADDRESS = os.environ.get("EMAIL_ADDRESS", "")
+EMAIL_PASSWORD = os.environ.get("EMAIL_PASSWORD", "")
 app.config['SECRET_KEY'] = os.urandom(24)
 
 class User(db.Model):
@@ -111,14 +111,14 @@ def __repr__(self):
 
 
 class RegistrationForm(Form):
-	username = TextField('Username')
-	email = TextField('Email')
+	username = StringField('Username')
+	email = StringField('Email')
 	password = PasswordField('Password')
 	confirm = PasswordField('Confirm Password')
 
 
 class LoginForm(Form):
-	username = TextField('Username')
+	username = StringField('Username')
 	password = PasswordField('Password')
 
 
@@ -337,29 +337,6 @@ def database():
 def page_not_found(e):
 	return render_template('error.html', e=e)
 
-iris = load_iris()
-
-X = pd.DataFrame(iris.data, columns=iris.feature_names)
-#print(X)
-y = pd.Categorical.from_codes(iris.target, iris.target_names)
-#print(y)
-
-#print(X.head())
-
-y = pd.get_dummies(y)
-
-X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=1)
-
-dt = DecisionTreeClassifier()
-dt.fit(X_train, y_train)
-
-y_pred = dt.predict(X_test)
-
-acc = accuracy_score(y_test,y_pred)*100
-
-print(acc)
-
-
 data = pd.read_csv(os.path.join("templates", "Training.csv"))
 df = pd.DataFrame(data)
 cols = df.columns
@@ -387,7 +364,7 @@ def dosomething(symptom):
     user_input_symptoms = symptom
     user_input_label = [0 for i in range(132)]
     for i in user_input_symptoms:
-        idx = dictionary[i] -1
+        idx = dictionary[i]
         user_input_label[idx] = 1
 
     user_input_label = np.array(user_input_label)
@@ -665,5 +642,6 @@ def fdelete(id):
     return redirect('/feedback_table') 
 
 if __name__ == "__main__":
-	db.create_all()
+	with app.app_context():
+		db.create_all()
 	app.run()
