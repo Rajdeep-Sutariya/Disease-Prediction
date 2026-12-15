@@ -1,5 +1,7 @@
 # Disease Prediction: Symptom-Based Healthcare Analytics Web App
 
+[![Lint](https://github.com/Rajdeep-Sutariya/symptom-disease-prediction/actions/workflows/lint.yml/badge.svg)](https://github.com/Rajdeep-Sutariya/symptom-disease-prediction/actions/workflows/lint.yml)
+
 **Question:** Given the symptoms a person reports, which condition is most likely, and which doctors and labs could they contact next?
 
 A Flask web app where users pick up to five symptoms from a list of 132 and get the most likely of 41 conditions, predicted by a Decision Tree classifier. The app also includes doctor and lab directories, user accounts, a feedback form and an admin panel, all backed by a SQL database.
@@ -33,8 +35,8 @@ Python · pandas · NumPy · scikit-learn · Flask · Flask-SQLAlchemy · SQLite
 
 ## Run it locally
 ```bash
-git clone https://github.com/Rajdeep-Sutariya/Disease-Prediction.git
-cd Disease-Prediction
+git clone https://github.com/Rajdeep-Sutariya/symptom-disease-prediction.git
+cd symptom-disease-prediction
 python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python Disease-Prediction.py
